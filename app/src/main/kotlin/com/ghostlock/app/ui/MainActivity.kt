@@ -8,6 +8,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.provider.Settings
+import android.app.AlertDialog
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Toast
@@ -78,11 +80,29 @@ class MainActivity : ComponentActivity() {
         }
         setupSystemBars()
         requestNotificationPermissionIfNeeded()
+        requestOverlayPermissionIfNeeded()
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.refreshAccessStatus()
+    }
+
+    private fun requestOverlayPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) return
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.startup_overlay_permission_title)
+            .setMessage(R.string.startup_overlay_permission_message)
+            .setPositiveButton(R.string.startup_overlay_permission_action) { _, _ ->
+                val settingsIntent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName"),
+                )
+                runCatching { startActivity(settingsIntent) }
+            }
+            .setNegativeButton(R.string.action_close, null)
+            .show()
     }
 
     private fun requestNotificationPermissionIfNeeded() {

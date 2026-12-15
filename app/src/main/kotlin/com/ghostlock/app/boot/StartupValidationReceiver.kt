@@ -162,7 +162,7 @@ class StartupValidationReceiver : BroadcastReceiver() {
         const val PREFS = "ghostlock_startup_validation"
         const val KEY_HANDLED_BOOT = "handled_boot_session"
         const val KEY_INITIALIZED_BOOT = "activity_initialized_boot_session"
-        const val INITIALIZATION_WAIT_ATTEMPTS = 16
+        const val INITIALIZATION_WAIT_ATTEMPTS = 8
         const val INITIALIZATION_POLL_MS = 500L
         const val CHANNEL_ID = "startup_validation"
         const val NOTIFICATION_ID = 43499

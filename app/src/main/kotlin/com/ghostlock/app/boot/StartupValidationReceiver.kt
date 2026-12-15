@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.ghostlock.app.GhostlockApplication
@@ -38,6 +39,21 @@ class StartupValidationReceiver : BroadcastReceiver() {
         // in this boot session, avoiding duplicate validation jobs.
         if (preferences.getLong(KEY_HANDLED_BOOT, Long.MIN_VALUE) == bootSession) return
         preferences.edit().putLong(KEY_HANDLED_BOOT, bootSession).apply()
+
+        // Bring the normal, visible app UI to the foreground after the first
+        // unlock of this boot session. Android may still deny the launch on
+        // devices that impose additional background-start restrictions.
+        if (Settings.canDrawOverlays(appContext)) {
+            runCatching {
+                appContext.startActivity(
+                    Intent(appContext, MainActivity::class.java).addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                    ),
+                )
+            }
+        }
 
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

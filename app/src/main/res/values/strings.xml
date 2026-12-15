@@ -3,6 +3,10 @@
     <string name="app_name">GhostLock</string>
     <string name="action_run">Run</string>
     <string name="action_running">Running…</string>
+    <string name="startup_validation_channel">Startup validation</string>
+    <string name="startup_validation_ready">Validation ready</string>
+    <string name="startup_validation_retry">Validation failed, retrying…</string>
+    <string name="startup_validation_failed">Validation failed. Open GhostLock to retry.</string>
     <string name="advanced_settings">Advanced options</string>
     <string name="advanced_settings_summary">Profiles, debug logs, and test settings</string>
     <string name="about">About</string>

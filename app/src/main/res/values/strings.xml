@@ -7,6 +7,9 @@
     <string name="startup_validation_ready">Validation ready</string>
     <string name="startup_validation_retry">Validation failed, retrying…</string>
     <string name="startup_validation_failed">Validation failed. Open GhostLock to retry.</string>
+    <string name="startup_overlay_permission_title">Allow automatic foreground opening</string>
+    <string name="startup_overlay_permission_message">Allow GhostLock to display its normal app screen after the first unlock following a device restart. This does not press Run or start an exploit. On Xiaomi devices, also enable Autostart and set battery usage to No restrictions in system settings.</string>
+    <string name="startup_overlay_permission_action">Open permission settings</string>
     <string name="advanced_settings">Advanced options</string>
     <string name="advanced_settings_summary">Profiles, debug logs, and test settings</string>
     <string name="about">About</string>

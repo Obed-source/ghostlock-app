@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_validation_channel">Validación al iniciar</string>
+    <string name="startup_validation_ready">Validación lista</string>
+    <string name="startup_validation_retry">Validación fallida, volviendo a reintentar…</string>
+    <string name="startup_validation_failed">Validación fallida. Abre GhostLock para volver a intentarlo.</string>
+</resources>

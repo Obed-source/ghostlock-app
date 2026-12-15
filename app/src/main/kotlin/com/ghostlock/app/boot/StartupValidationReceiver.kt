@@ -32,7 +32,7 @@ class StartupValidationReceiver : BroadcastReceiver() {
 
         val appContext = context.applicationContext
         val preferences = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val bootSession = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+        val bootSession = (System.currentTimeMillis() - SystemClock.elapsedRealtime()) / 60_000L
 
         // ACTION_USER_PRESENT fires on every unlock. Process only the first one
         // in this boot session, avoiding duplicate validation jobs.

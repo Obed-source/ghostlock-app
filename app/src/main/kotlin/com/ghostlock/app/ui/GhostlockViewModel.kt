@@ -56,6 +56,7 @@ private enum class ParseDialogStage { Mode, Attach }
 
 class GhostlockViewModel(
     private val repository: GhostlockRepository,
+    private val onInitializationComplete: () -> Unit = {},
 ) : ViewModel() {
     private val effectChannel = Channel<GhostlockEffect>(Channel.BUFFERED)
     private val mutableState = MutableStateFlow(GhostlockUiState())
@@ -91,6 +92,7 @@ class GhostlockViewModel(
         repository.setShizukuStatusListener { refreshAccessStatus() }
         viewModelScope.launch {
             refreshSnapshot()
+            onInitializationComplete()
             applyRecommendedShizuku()
             maybeSuggestShizukuForW3()
         }

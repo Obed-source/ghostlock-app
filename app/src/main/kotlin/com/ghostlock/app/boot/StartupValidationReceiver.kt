@@ -58,11 +58,34 @@ class StartupValidationReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                validateWithRetries(appContext)
+                // Wait for MainActivity's ViewModel to finish its initial
+                // snapshot/profile load before running the passive checks.
+                val initialized = waitForActivityInitialization(preferences, bootSession)
+                if (initialized) {
+                    validateWithRetries(appContext)
+                } else {
+                    postNotification(
+                        appContext,
+                        appContext.getString(R.string.startup_validation_retry),
+                    )
+                }
             } finally {
                 pendingResult.finish()
             }
         }
+    }
+
+    private suspend fun waitForActivityInitialization(
+        preferences: android.content.SharedPreferences,
+        bootSession: Long,
+    ): Boolean {
+        repeat(INITIALIZATION_WAIT_ATTEMPTS) {
+            if (preferences.getLong(KEY_INITIALIZED_BOOT, Long.MIN_VALUE) == bootSession) {
+                return true
+            }
+            delay(INITIALIZATION_POLL_MS)
+        }
+        return preferences.getLong(KEY_INITIALIZED_BOOT, Long.MIN_VALUE) == bootSession
     }
 
     private suspend fun validateWithRetries(context: Context) {
@@ -138,6 +161,9 @@ class StartupValidationReceiver : BroadcastReceiver() {
     private companion object {
         const val PREFS = "ghostlock_startup_validation"
         const val KEY_HANDLED_BOOT = "handled_boot_session"
+        const val KEY_INITIALIZED_BOOT = "activity_initialized_boot_session"
+        const val INITIALIZATION_WAIT_ATTEMPTS = 16
+        const val INITIALIZATION_POLL_MS = 500L
         const val CHANNEL_ID = "startup_validation"
         const val NOTIFICATION_ID = 43499
         const val MAX_ATTEMPTS = 3

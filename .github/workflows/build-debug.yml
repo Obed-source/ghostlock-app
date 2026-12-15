@@ -1,6 +1,11 @@
 name: build-debug
 
 on:
+  push:
+    branches:
+      - very-not-stable-dev
+    paths-ignore:
+      - "**.md"
   workflow_dispatch:
 
 env:

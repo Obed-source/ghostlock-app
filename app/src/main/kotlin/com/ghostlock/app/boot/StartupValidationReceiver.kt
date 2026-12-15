@@ -124,7 +124,7 @@ class StartupValidationReceiver : BroadcastReceiver() {
         const val KEY_HANDLED_BOOT = "handled_boot_session"
         const val CHANNEL_ID = "startup_validation"
         const val NOTIFICATION_ID = 43499
-        const val MAX_ATTEMPTS = 4
-        val RETRY_DELAYS_MS = longArrayOf(1_500L, 3_000L, 6_000L)
+        const val MAX_ATTEMPTS = 3
+        val RETRY_DELAYS_MS = longArrayOf(1_000L, 2_000L)
     }
 }

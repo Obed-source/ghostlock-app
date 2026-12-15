@@ -4,4 +4,7 @@
     <string name="startup_validation_ready">Validación lista</string>
     <string name="startup_validation_retry">Validación fallida, volviendo a reintentar…</string>
     <string name="startup_validation_failed">Validación fallida. Abre GhostLock para volver a intentarlo.</string>
+    <string name="startup_overlay_permission_title">Permitir apertura automática en primer plano</string>
+    <string name="startup_overlay_permission_message">Permite que GhostLock muestre su pantalla normal después del primer desbloqueo tras reiniciar el dispositivo. Esto no pulsa Run ni inicia ningún exploit. En Xiaomi, activa también Inicio automático y configura el ahorro de batería sin restricciones en los ajustes del sistema.</string>
+    <string name="startup_overlay_permission_action">Abrir ajustes de permisos</string>
 </resources>

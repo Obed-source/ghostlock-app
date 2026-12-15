@@ -786,25 +786,39 @@ private fun MainContent(
         modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(112.dp)
-                .clip(CircleShape)
+                .width(280.dp)
+                .height(76.dp)
+                .clip(RoundedCornerShape(22.dp))
                 .background(
                     if (ready) MiuixTheme.colorScheme.primary
                     else MiuixTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                 )
-                .clickable(enabled = !state.running) {
+                .clickable(
+                    enabled = !state.running,
+                    role = Role.Button,
+                ) {
                     if (ready) actions.onRun() else actions.onProfileInvalid()
-                },
-            contentAlignment = Alignment.Center,
+                }
+                .padding(horizontal = 28.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Rounded.LockOpen,
-                contentDescription = stringResource(R.string.action_run),
+                contentDescription = null,
                 tint = if (ready) MiuixTheme.colorScheme.onPrimary
                 else MiuixTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(30.dp),
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Text(
+                text = stringResource(R.string.action_run),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (ready) MiuixTheme.colorScheme.onPrimary
+                else MiuixTheme.colorScheme.onSurface.copy(alpha = 0.65f),
             )
         }
     }

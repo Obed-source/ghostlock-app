@@ -26,11 +26,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -395,22 +397,13 @@ private fun MainScreen(
     state: GhostlockUiState,
     actions: GhostlockActions,
 ) {
-    val scrollBehavior = MiuixScrollBehavior(rememberTopAppBarState())
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = "GhostLock",
-                scrollBehavior = scrollBehavior,
-            )
-        },
-    ) { paddingValues ->
+    Scaffold(modifier = Modifier.fillMaxSize()) { paddingValues ->
         MainContent(
             state = state,
             actions = actions,
-            scrollBehavior = scrollBehavior,
-            scaffoldPadding = paddingValues,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
         )
     }
 }
@@ -782,40 +775,36 @@ private fun GhostlockOverwriteDialog(
 private fun MainContent(
     state: GhostlockUiState,
     actions: GhostlockActions,
-    scrollBehavior: ScrollBehavior,
-    scaffoldPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier
-            .scrollEndHaptic()
-            .overScrollVertical()
-            .scrollEndHaptic()
-            .fillMaxHeight()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .imePadding(),
-        contentPadding = pageContentPadding(scaffoldPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    val ready = state.kernelSupported &&
+            state.executionHasProfile &&
+            state.profileInvalidPaths.isEmpty() &&
+            (!state.shizukuEnabled || state.shizukuStatus == ShizukuStatus.READY)
+
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
     ) {
-        item(key = "controls") {
-            ControlPanel(
-                state = state,
-                actions = actions,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        item(key = "run") {
-            RunButton(
-                running = state.running,
-                supported = state.kernelSupported &&
-                        state.executionHasProfile &&
-                        (!state.shizukuEnabled ||
-                                state.shizukuStatus == ShizukuStatus.READY),
-                profileValid = state.profileInvalidPaths.isEmpty(),
-                labelRes = R.string.action_run,
-                onClick = actions::onRun,
-                onBlockedClick = actions::onProfileInvalid,
-                modifier = Modifier.fillMaxWidth(),
+        Box(
+            modifier = Modifier
+                .size(112.dp)
+                .clip(CircleShape)
+                .background(
+                    if (ready) MiuixTheme.colorScheme.primary
+                    else MiuixTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                )
+                .clickable(enabled = !state.running) {
+                    if (ready) actions.onRun() else actions.onProfileInvalid()
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.LockOpen,
+                contentDescription = stringResource(R.string.action_run),
+                tint = if (ready) MiuixTheme.colorScheme.onPrimary
+                else MiuixTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                modifier = Modifier.size(52.dp),
             )
         }
     }

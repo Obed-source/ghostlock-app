@@ -11,7 +11,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import android.os.SystemClock
-import android.util.Log
 import androidx.core.content.ContextCompat
 import com.ghostlock.app.GhostlockApplication
 import com.ghostlock.app.R
@@ -98,12 +97,6 @@ class StartupValidationReceiver : BroadcastReceiver() {
 
             if (result) {
                 postNotification(context, context.getString(R.string.startup_validation_ready))
-                val actionResult = startupData.runAction { message ->
-                    Log.d("Ghostlock", message)
-                }
-
-                Log.d("Ghostlock", "Action result: $actionResult")
-
                 return
             }
 

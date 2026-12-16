@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel by viewModels<GhostlockViewModel> {
         viewModelFactory {
             initializer {
-                GhostlockViewModel((application as GhostlockApplication).createRepository()) {
+                GhostlockViewModel((application as GhostlockApplication).repositoryForUi()) {
                     val bootSession = (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 60_000L
                     getSharedPreferences("ghostlock_startup_validation", MODE_PRIVATE)
                         .edit()

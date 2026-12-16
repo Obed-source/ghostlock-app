@@ -14,7 +14,6 @@ import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.ghostlock.app.GhostlockApplication
 import com.ghostlock.app.R
-import com.ghostlock.app.domain.model.ShizukuStatus
 import com.ghostlock.app.ui.MainActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -89,39 +88,25 @@ class StartupValidationReceiver : BroadcastReceiver() {
     }
 
     private suspend fun validateWithRetries(context: Context) {
-        val repository = (context.applicationContext as GhostlockApplication).createRepository()
-        try {
-            repeat(MAX_ATTEMPTS) { index ->
-                val result = runCatching {
-                    val snapshot = repository.snapshot()
-                    val pair = snapshot.cpuPairs.getOrNull(snapshot.selectedCpuPair)
-                        ?: return@runCatching false
-                    val profile = repository.profileController().load(snapshot.kernelRelease, pair)
-
-                    snapshot.kernelSupported &&
-                        profile.hasProfile &&
-                        profile.invalidPaths.isEmpty() &&
-                        (!snapshot.shizukuEnabled || snapshot.shizukuStatus == ShizukuStatus.READY)
-                }.getOrElse { error ->
-                    if (error is CancellationException) throw error
-                    false
-                }
-
-                if (result) {
-                    postNotification(context, context.getString(R.string.startup_validation_ready))
-                    return
-                }
-
-                if (index < MAX_ATTEMPTS - 1) {
-                    postNotification(context, context.getString(R.string.startup_validation_retry))
-                    delay(RETRY_DELAYS_MS[index])
-                }
+        val startupData = (context.applicationContext as GhostlockApplication).startupValidationData
+        repeat(MAX_ATTEMPTS) { index ->
+            val result = runCatching { startupData.validate() }.getOrElse { error ->
+                if (error is CancellationException) throw error
+                false
             }
 
-            postNotification(context, context.getString(R.string.startup_validation_failed))
-        } finally {
-            repository.close()
+            if (result) {
+                postNotification(context, context.getString(R.string.startup_validation_ready))
+                return
+            }
+
+            if (index < MAX_ATTEMPTS - 1) {
+                postNotification(context, context.getString(R.string.startup_validation_retry))
+                delay(RETRY_DELAYS_MS[index])
+            }
         }
+
+        postNotification(context, context.getString(R.string.startup_validation_failed))
     }
 
     private fun postNotification(context: Context, message: String) {

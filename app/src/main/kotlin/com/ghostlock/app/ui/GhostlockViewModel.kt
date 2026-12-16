@@ -1062,7 +1062,9 @@ class GhostlockViewModel(
     }
 
     override fun onCleared() {
-        repository.close()
+        // The Application owns the process-scoped repository. A ViewModel must
+        // only detach its listener; closing it here would break other consumers.
+        repository.setShizukuStatusListener(null)
         effectChannel.close()
         super.onCleared()
     }
